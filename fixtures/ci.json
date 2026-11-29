@@ -5,5 +5,6 @@
   "completedPerBlock": 4,
   "interruptedPerBlock": 16,
   "bootstrapResamples": 2000,
-  "trendPermutations": 999
+  "trendPermutations": 999,
+  "cpuWindowMs": 100
 }

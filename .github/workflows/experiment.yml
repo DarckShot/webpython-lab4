@@ -1,0 +1,32 @@
+name: Reproduce xAPI experiment
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run shortened experiment in Docker Compose
+        run: make experiment CONFIG=ci.json
+      - name: Verify raw data and released canonical reference
+        run: make verify REFERENCE=ci-reference.json
+      - name: Upload run and audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xapi-experiment
+          path: runs/
+          if-no-files-found: warn
+      - name: Print service logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop stack
+        if: always()
+        run: make down
