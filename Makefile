@@ -2,7 +2,7 @@ SHELL := /bin/bash
 CONFIG ?= campaign.json
 .DEFAULT_GOAL := up
 
-.PHONY: lint format format-check check up smoke experiment analyze verify compare down
+.PHONY: lint format format-check check test up smoke experiment analyze verify compare down
 lint:
 	npm run lint
 format:
@@ -11,6 +11,8 @@ format-check:
 	npm run format:check
 check:
 	npm run check
+test:
+	node --test experiment/*.test.mjs
 up:
 	bash experiment/launch.sh up
 smoke:

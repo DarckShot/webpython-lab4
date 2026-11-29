@@ -5,6 +5,18 @@ export RUN_UID="$(id -u)" RUN_GID="$(id -g)"
 command=${1:-experiment}
 shift || true
 mkdir -p runs
+record_docker_stats() {
+  local runner_name="$1" sample
+  while [[ "$(docker inspect -f '{{.State.Running}}' "$runner_name" 2>/dev/null)" != "true" ]]; do
+    sleep 0.2
+  done
+  while sample="$(docker stats --no-stream --no-trunc --format '{{json .}}' "$runner_name" 2>/dev/null)"; do
+    if [[ -n "$sample" ]]; then
+      printf '{"capturedAt":"%s","sample":%s}\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$sample"
+    fi
+    sleep 1
+  done
+}
 case "$command" in
   up)
     docker compose build api web runner
@@ -12,7 +24,7 @@ case "$command" in
     ;;
   smoke)
     bash experiment/launch.sh up
-    docker compose run --rm --no-deps -e SMOKE_ONLY=1 runner
+    docker compose run --rm -T --no-deps -e SMOKE_ONLY=1 runner
     ;;
   experiment)
     fixture=${1:-campaign.json}
@@ -52,7 +64,18 @@ case "$command" in
         });
         console.log(JSON.stringify(images));
       ')"
-    docker compose run --rm -T --no-deps \
+    stats_file="$(mktemp runs/.docker-stats.XXXXXXXX)"
+    runner_name="xapi-lab4-${stats_file##*.}"
+    record_docker_stats "$runner_name" >"$stats_file" &
+    stats_pid=$!
+    cleanup_docker_stats() {
+      kill "$stats_pid" 2>/dev/null || true
+      wait "$stats_pid" 2>/dev/null || true
+      rm -f "$stats_file"
+    }
+    trap cleanup_docker_stats EXIT
+    docker compose run --rm -T --no-deps --name "$runner_name" \
+      -e DOCKER_STATS_FILE="$stats_file" \
       -e GIT_COMMIT -e SOURCE_TREE -e GIT_DIRTY -e DOCKER_VERSION_JSON -e DOCKER_INFO_JSON -e COMPOSE_VERSION \
       -e HOST_OS -e HOST_ARCH -e HOST_CPU -e HOST_CPUS -e HOST_MEMORY -e IMAGES_JSON \
       runner node experiment/run.mjs "$fixture"

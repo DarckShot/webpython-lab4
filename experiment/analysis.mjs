@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BADGE, HOME, QUIZ, VERBS } from '@lab4/protocol';
 import { canonical, hash, readJson, readLines, writeCsv, writeJson, writeLines } from './common.mjs';
-import { generateBlock, schedule, sourceRows } from './scenarios.mjs';
+import { generateBlock, makeSessions, schedule, sourceRows } from './scenarios.mjs';
 import { predict, score } from './classify.mjs';
 import { binomialUpper, bootstrapMean, describe, quantile, trend } from './statistics.mjs';
 import { drawCharts } from './charts.mjs';
+import { verifyDelivery } from './delivery.mjs';
 
 export const canonicalFiles = [
   'schedule.json',
@@ -52,6 +53,8 @@ export function scoreSnapshot(dir, modes, cfg) {
   const gold = readLines(join(dir, 'gold.jsonl'));
   const rows = readLines(join(dir, 'statements.jsonl'));
   const missing = validateSnapshot(rows, input);
+  const requests = readLines(join(dir, 'http.jsonl'));
+  verifyDelivery(input, rows, requests);
   const ids = [...new Set(input.map((event) => event.registration))];
   assert.equal(ids.length, gold.length);
   assert.deepEqual([...ids].sort(), gold.map((row) => row.registration).sort());
@@ -66,13 +69,30 @@ export function scoreSnapshot(dir, modes, cfg) {
     predictions[mode] = predict(ids, trace, classifier, cfg.baselineStep);
     metrics[mode] = score(gold, predictions[mode]);
   }
-  return { input, gold, rows, missing, predictions, metrics };
+  return { input, gold, rows, missing, requests, predictions, metrics };
 }
 
-function readCalibration(root, cfg, plan) {
+function readCalibration(root, cfg, plan, fixtures) {
+  const sessions = makeSessions(fixtures, 'calibration', cfg);
+  const expectedSource = sourceRows(sessions);
   const calibration = scoreSnapshot(join(root, 'blocks', 'calibration'), ['A', 'B'], cfg);
   const calibrationDetails = readJson(join(root, 'blocks', 'calibration', 'checks.json'));
-  assert.equal(calibration.gold.length, calibrationDetails.cases.length);
+  assert.deepEqual({ input: calibration.input, gold: calibration.gold }, expectedSource);
+  assert.deepEqual(
+    calibrationDetails.cases,
+    sessions.map(({ name, registration, expectedA, expectedB }) => ({
+      name,
+      registration,
+      expectedA,
+      expectedB,
+    })),
+  );
+  const { requests } = calibration;
+  const plannedRepeat = requests.find((row) => row.reason === 'planned-duplicate');
+  assert.ok(plannedRepeat?.expected && plannedRepeat.outcome === 'duplicate');
+  for (const reason of ['conflict', 'invalid']) {
+    assert.ok(requests.some((row) => row.reason === reason && row.id === plannedRepeat.id && row.expected));
+  }
   assert.equal(calibration.missing, 0);
   const examples = calibrationDetails.cases.map(({ name, registration, expectedA, expectedB }) => {
     const gold = calibration.gold.find((row) => row.registration === registration);
@@ -89,6 +109,7 @@ function readCalibration(root, cfg, plan) {
     const blockDir = join(root, 'blocks', 'aa-' + index);
     const example = scoreSnapshot(blockDir, [group], cfg);
     assert.equal(example.missing, 0);
+    assert.deepEqual({ input: example.input, gold: example.gold }, expectedSource);
     assert.deepEqual(example.predictions[group], expected.predictions.A);
     assert.deepEqual(example.metrics[group], expected.metrics.A);
     assert.equal(readJson(join(blockDir, 'manifest.json')).unexpectedHttpErrors, 0);
@@ -107,8 +128,13 @@ function readCalibration(root, cfg, plan) {
     predict(ids, calibration.rows, 'B', cfg.baselineStep),
     predict(ids, [...calibration.rows].reverse(), 'B', cfg.baselineStep),
   );
-  assert.equal(predict(['absent'], calibration.rows, 'B', cfg.baselineStep)[0].step, null);
-  assert.equal(predict(['absent'], calibration.rows, 'A', cfg.baselineStep)[0].step, null);
+  const { registration } = sessions.find((session) => session.name === 'two-answers');
+  const noStart = calibration.rows.filter(
+    ({ statement }) => statement.context.registration === registration && statement.verb.id !== VERBS.start,
+  );
+  assert.equal(noStart.length, 2);
+  for (const mode of ['A', 'B'])
+    assert.equal(predict([registration], noStart, mode, cfg.baselineStep)[0].step, null);
   const clean = examples.filter((row) => ['start-only', 'identical-retry', 'two-answers'].includes(row.name));
   const cleanAccuracy = (mode) => (100 * clean.filter((row) => row[mode] === row.gold).length) / clean.length;
   assert.equal(clean.length, 3);
@@ -134,18 +160,43 @@ function readCalibration(root, cfg, plan) {
   };
 }
 
-export function analyze(root, output = root) {
-  const manifest = readJson(join(root, 'manifest.json'));
-  const cfg = manifest.config;
-  const plan = readJson(join(root, 'schedule.json'));
-  assert.deepEqual(plan, schedule(cfg));
-  const checks = readCalibration(root, cfg, plan);
+export function verifyPreflight(root, cfg, plan, fixtures) {
+  const checks = readCalibration(root, cfg, plan, fixtures);
   const warmupDir = join(root, 'blocks', 'warmup');
   const warmup = scoreSnapshot(warmupDir, ['B'], cfg);
   assert.equal(warmup.gold.length, cfg.warmupSessions);
   assert.equal(warmup.missing, 0);
+  assert.equal(warmup.metrics.B.completed.correct, cfg.warmupSessions);
   assert.equal(readJson(join(warmupDir, 'manifest.json')).unexpectedHttpErrors, 0);
-  checks.warmup = { sessions: warmup.gold.length, statements: warmup.rows.length };
+  return { ...checks, warmup: { sessions: warmup.gold.length, statements: warmup.rows.length } };
+}
+
+export function analyze(root, output = root) {
+  const manifest = readJson(join(root, 'manifest.json'));
+  const cfg = manifest.config;
+  assert.equal(manifest.configHash, hash(canonical(cfg)), 'Campaign config hash differs');
+  const fixturePath = join(root, 'calibration-fixture.json');
+  if (manifest.formatVersion >= 2) assert.ok(existsSync(fixturePath), 'Calibration fixture is missing');
+  const fixtures = readJson(existsSync(fixturePath) ? fixturePath : 'fixtures/calibration.json');
+  assert.equal(
+    manifest.calibrationFixtureHash,
+    hash(canonical(fixtures)),
+    'Calibration fixture hash differs',
+  );
+  const plan = readJson(join(root, 'schedule.json'));
+  assert.deepEqual(plan, schedule(cfg));
+  const checks = verifyPreflight(root, cfg, plan, fixtures);
+  const checkpoint = join(root, 'preflight.json');
+  if (manifest.formatVersion >= 2) assert.ok(existsSync(checkpoint), 'Preflight checkpoint is missing');
+  if (existsSync(checkpoint)) {
+    const { checkedAt, ...evidence } = readJson(checkpoint);
+    assert.deepEqual(evidence, checks);
+    const firstBlock = readJson(join(root, 'blocks', 'main-1', 'manifest.json'));
+    assert.ok(
+      Date.parse(checkedAt) <= Date.parse(firstBlock.startedAt),
+      'Preflight was recorded after main blocks started',
+    );
+  }
   const inputs = [];
   const goldRows = [];
   const statements = [];
@@ -155,7 +206,15 @@ export function analyze(root, output = root) {
   const registrations = new Set();
   const blocks = plan.main.map(({ index, seed, order }) => {
     const dir = join(root, 'blocks', 'main-' + index);
-    const { input, gold, rows, missing, predictions: output, metrics } = scoreSnapshot(dir, [...order], cfg);
+    const {
+      input,
+      gold,
+      rows,
+      missing,
+      requests,
+      predictions: output,
+      metrics,
+    } = scoreSnapshot(dir, [...order], cfg);
     assert.deepEqual({ input, gold }, sourceRows(generateBlock(seed, cfg)), 'Unexpected seeded source');
     for (const { registration } of gold) {
       assert.ok(!registrations.has(registration), 'Registration appears in multiple blocks');
@@ -180,7 +239,6 @@ export function analyze(root, output = root) {
     }
     const operation = readJson(join(dir, 'manifest.json'));
     assert.deepEqual(operation.parameters, { index, seed, order });
-    const requests = readLines(join(dir, 'http.jsonl'));
     assert.equal(operation.httpAttempts, requests.length);
     assert.equal(operation.status, 'completed');
     assert.equal(operation.statements, rows.length);
@@ -234,6 +292,19 @@ export function analyze(root, output = root) {
     longestAboveThreshold: sustained.longest,
     passed: cpu.some((row) => row.full) && sustained.longest < cfg.cpuConsecutiveWindows,
   };
+  if (manifest.formatVersion >= 2) {
+    const samples = operational.dockerStats.map(({ capturedAt, sample }) => {
+      assert.ok(Number.isFinite(Date.parse(capturedAt)));
+      assert.match(sample.CPUPerc, /^\d+(\.\d+)?%$/);
+      return Number.parseFloat(sample.CPUPerc);
+    });
+    const required = cfg.cpuWindowMs >= 1000;
+    const peakPercent = samples.length ? Math.max(...samples) : null;
+    const passed =
+      (!required || samples.length > 0) && (peakPercent === null || peakPercent < 80 || !required);
+    checks.generator.dockerStats = { samples: samples.length, peakPercent, required, passed };
+    checks.generator.passed &&= passed;
+  }
   const differences = blocks.map((row) => row.deltaPp);
   const accuracyA = blocks.map((row) => row.accuracyA);
   const accuracyB = blocks.map((row) => row.accuracyB);

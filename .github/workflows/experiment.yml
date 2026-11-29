@@ -21,6 +21,8 @@ jobs:
         run: npm ci
       - name: Check ESLint, Prettier and TypeScript
         run: make check
+      - name: Verify failure handling
+        run: make test
       - name: Run shortened experiment in Docker Compose
         run: make experiment CONFIG=ci.json
       - name: Verify raw data and released canonical reference

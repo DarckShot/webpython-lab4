@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { appendFileSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cpus, freemem, hostname, platform, release, totalmem } from 'node:os';
 import pg from 'pg';
-import { analyze, scoreSnapshot, seal, semanticHashes } from './analysis.mjs';
+import { analyze, scoreSnapshot, seal, semanticHashes, verifyPreflight } from './analysis.mjs';
 import { hash, loadConfig, readJson, writeJson, writeLines, canonical } from './common.mjs';
 import { generateBlock, makeSessions, schedule, sourceRows } from './scenarios.mjs';
 import { monitorCpu } from './cpu.mjs';
@@ -94,6 +94,7 @@ async function campaign() {
   mkdirSync(join(root, 'blocks'), { recursive: true });
   const manifest = {
     id,
+    formatVersion: 2,
     startedAt: eventDate(),
     status: 'running',
     ...metadata,
@@ -104,12 +105,15 @@ async function campaign() {
   };
   const plan = schedule(cfg);
   writeJson(join(root, 'schedule.json'), plan);
+  writeJson(join(root, 'calibration-fixture.json'), fixtures);
   writeJson(join(root, 'manifest.json'), manifest);
   let stopCpu;
+  let collectionStartedAt;
   try {
     const smokeResult = await smoke();
     await readOnly.connect();
     manifest.postgres = (await readOnly.query('SHOW server_version')).rows[0].server_version;
+    collectionStartedAt = eventDate();
     stopCpu = await monitorCpu(cfg.cpuWindowMs);
     const warmup = makeSessions(
       Array.from({ length: cfg.warmupSessions }, (_, index) => ({
@@ -148,6 +152,9 @@ async function campaign() {
         cfg.blockTimeoutMs,
       );
     }
+    const preflight = verifyPreflight(root, cfg, plan, fixtures);
+    writeJson(join(root, 'preflight.json'), { checkedAt: eventDate(), ...preflight });
+    log('Preflight passed: warmup, calibration and A/A verified before the main blocks');
     for (const block of plan.main) {
       await capture(
         readOnly,
@@ -159,6 +166,7 @@ async function campaign() {
       );
     }
     const operational = { smoke: smokeResult, ...(await stopCpu()) };
+    operational.dockerStats = hostSamples(collectionStartedAt);
     stopCpu = undefined;
     writeJson(join(root, 'operational.json'), operational);
     const { summary, checks } = analyze(root);
@@ -176,7 +184,10 @@ async function campaign() {
   } catch (error) {
     if (stopCpu) {
       try {
-        writeJson(join(root, 'cpu-partial.json'), await stopCpu());
+        writeJson(join(root, 'cpu-partial.json'), {
+          ...(await stopCpu()),
+          dockerStats: hostSamples(collectionStartedAt),
+        });
       } catch (cpuError) {
         log(String(cpuError));
       }
@@ -191,6 +202,22 @@ async function campaign() {
   } finally {
     await readOnly.end();
   }
+}
+
+function hostSamples(startedAt) {
+  const path = process.env.DOCKER_STATS_FILE;
+  if (!path) return [];
+  // Discard a line that the host may still be appending.
+  return readFileSync(path, 'utf8')
+    .split('\n')
+    .slice(0, -1)
+    .map((line) => JSON.parse(line))
+    .filter(
+      ({ capturedAt, sample }) =>
+        sample.PIDs !== '0' &&
+        /^\d+(\.\d+)?%$/.test(sample.CPUPerc) &&
+        Date.parse(capturedAt) + 1000 >= Date.parse(startedAt),
+    );
 }
 
 async function capture(db, name, sessions, parameters, metadata, timeoutMs, diagnostics = false) {
@@ -227,6 +254,7 @@ async function capture(db, name, sessions, parameters, metadata, timeoutMs, diag
     const start = performance.now();
     let status = 0,
       outcome = null,
+      responseId = null,
       error = null;
     try {
       const response = await fetch(api + '/api/events', {
@@ -236,14 +264,17 @@ async function capture(db, name, sessions, parameters, metadata, timeoutMs, diag
         signal: AbortSignal.any([deadline, AbortSignal.timeout(cfg.httpTimeoutMs)]),
       });
       status = response.status;
-      outcome = (await response.json()).outcome ?? null;
+      const body = await response.json();
+      outcome = body.outcome ?? null;
+      responseId = body.id ?? null;
     } catch (failure) {
       error = String(failure);
     }
     const expected =
       status === expectedStatus &&
       !error &&
-      (expectedStatus !== 200 || outcome === 'inserted' || outcome === 'duplicate');
+      (expectedStatus !== 200 ||
+        (responseId === event.id && (outcome === 'inserted' || outcome === 'duplicate')));
     run.httpAttempts++;
     if (!expected) run.unexpectedHttpErrors++;
     appendFileSync(
@@ -254,6 +285,7 @@ async function capture(db, name, sessions, parameters, metadata, timeoutMs, diag
         expectedStatus,
         status,
         outcome,
+        responseId,
         reason,
         expected,
         error,
