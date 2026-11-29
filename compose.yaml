@@ -1,7 +1,7 @@
 name: xapi-lab4
 services:
   db:
-    image: postgres:16.12-bookworm
+    image: postgres:16.12-bookworm@sha256:31424d3261c4ba75df1fca72d44f6842b66ce4ec76c1a4685f7a7219f6ec8924
     environment:
       POSTGRES_DB: quiz
       POSTGRES_USER: quiz
@@ -54,7 +54,7 @@ services:
       timeout: 2s
       retries: 20
   prometheus:
-    image: prom/prometheus:v2.54.1
+    image: prom/prometheus:v2.54.1@sha256:f6639335d34a77d9d9db382b92eeb7fc00934be8eae81dbc03b31cfe90411a94
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
     cpus: 0.5

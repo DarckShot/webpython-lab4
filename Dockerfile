@@ -1,4 +1,5 @@
-FROM node:22.22.0-bookworm-slim AS base
+ARG NODE_BASE=node:22.22.0-bookworm-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
+FROM ${NODE_BASE} AS base
 WORKDIR /stand
 ENV TZ=UTC NEXT_TELEMETRY_DISABLED=1
 COPY package*.json ./
@@ -25,7 +26,7 @@ COPY packages/protocol/ packages/protocol/
 COPY experiment/ experiment/
 COPY fixtures/ fixtures/
 
-FROM node:22.22.0-bookworm-slim AS runtime
+FROM ${NODE_BASE} AS runtime
 WORKDIR /stand
 ENV NODE_ENV=production TZ=UTC NEXT_TELEMETRY_DISABLED=1
 USER node

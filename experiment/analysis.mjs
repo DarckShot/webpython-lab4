@@ -78,6 +78,7 @@ function readCalibration(root, cfg, plan) {
     assert.equal(readJson(join(blockDir, 'manifest.json')).unexpectedHttpErrors, 0);
     const reversed = predict(example.predictions[group].map(row => row.registration), [...example.rows].reverse(), 'A', cfg.baselineStep);
     assert.deepEqual(reversed, expected.predictions.A);
+    assert.deepEqual(readJson(join(blockDir, 'metrics.json'))[group], example.metrics[group]);
     return { index, group, accuracy: example.metrics[group].interrupted.accuracy };
   });
   const ids = calibration.gold.map(row => row.registration);
@@ -85,8 +86,13 @@ function readCalibration(root, cfg, plan) {
     predict(ids, [...calibration.rows].reverse(), 'B', cfg.baselineStep));
   assert.equal(predict(['absent'], calibration.rows, 'B', cfg.baselineStep)[0].step, null);
   assert.equal(predict(['absent'], calibration.rows, 'A', cfg.baselineStep)[0].step, null);
+  const clean = examples.filter(row => ['start-only', 'identical-retry', 'two-answers'].includes(row.name));
+  const cleanAccuracy = mode => 100 * clean.filter(row => row[mode] === row.gold).length / clean.length;
+  assert.equal(clean.length, 3);
+  assert.equal(cleanAccuracy('a'), 100 / 3);
+  assert.equal(cleanAccuracy('b'), 100);
   return {
-    calibration: { examples, cleanAccuracyA: 100 / 3, cleanAccuracyB: 100, duplicate: true, conflict: true, invalid: true },
+    calibration: { examples, cleanAccuracyA: cleanAccuracy('a'), cleanAccuracyB: cleanAccuracy('b'), duplicate: true, conflict: true, invalid: true },
     aa: { repetitions: aa, spreadPp: Math.max(...aa.map(row => row.accuracy)) - Math.min(...aa.map(row => row.accuracy)),
       differencePp: 0, exactPermutationPValue: 1, identical: true, invariantToRowOrder: true },
   };
@@ -133,6 +139,11 @@ export function analyze(root, output = root) {
     assert.deepEqual(operation.parameters, { index, seed, order });
     const requests = readLines(join(dir, 'http.jsonl'));
     assert.equal(operation.httpAttempts, requests.length);
+    assert.equal(operation.status, 'completed');
+    assert.equal(operation.statements, rows.length);
+    assert.equal(operation.unexpectedHttpErrors, requests.filter(row => !row.expected).length);
+    assert.equal(operation.retries, requests.filter(row => row.reason === 'retry-after-error').length);
+    assert.deepEqual(readJson(join(dir, 'metrics.json')), metrics);
     ops.push(...requests);
     return {
       block: index, seed, order, interrupted: metrics.A.interrupted.n, completed: metrics.A.completed.n,

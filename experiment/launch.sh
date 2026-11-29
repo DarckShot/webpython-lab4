@@ -16,6 +16,8 @@ case "$command" in
     ;;
   experiment)
     fixture=${1:-campaign.json}
+    node_base="$(sed -n 's/^ARG NODE_BASE=//p' Dockerfile)"
+    if ! docker image inspect "$node_base" >/dev/null 2>&1; then docker pull "$node_base"; fi
     export GIT_COMMIT="$(git rev-parse HEAD)"
     export SOURCE_TREE="$(git rev-parse 'HEAD^{tree}')"
     GIT_DIRTY=false
@@ -39,7 +41,7 @@ case "$command" in
       container="$(docker compose ps -q "$service")"
       refs+=("$(docker inspect --format '{{.Image}}' "$container")")
     done
-    refs+=(xapi-lab4-runner:1.0.0 node:22.22.0-bookworm-slim)
+    refs+=(xapi-lab4-runner:1.0.0 "$node_base")
     export IMAGES_JSON="$(docker image inspect --format '{{json .}}' "${refs[@]}" |
       docker compose run --rm -T --no-deps runner node -e '
         const fs = require("node:fs");
