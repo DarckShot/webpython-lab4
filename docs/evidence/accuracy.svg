@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="395" viewBox="0 0 740 395" role="img" aria-labelledby="title description">
+  <title id="title">Точность по блокам на прерванных сессиях</title><desc id="description">Синяя серия A обозначена кругами, зелёная серия B — квадратами. Каждая метка соответствует одному блоку.</desc>
+  <rect width="740" height="395" fill="#fff"/>
+  <g font-family="Arial, sans-serif" fill="#132131">
+  <text x="77" y="29" text-anchor="start" font-size="20">Точность по блокам на прерванных сессиях</text><text x="391" y="382" text-anchor="middle" font-size="14">Проекция журнала</text>
+  <g transform="rotate(-90 22 212)"><text x="22" y="212" text-anchor="middle" font-size="14">Точность, %</text></g>
+  <line x1="77" y1="59" x2="103" y2="59" stroke="#20529b" stroke-width="2.4" />
+<circle cx="90" cy="59" r="3.5" fill="#20529b" />
+<text x="110" y="64" text-anchor="start" font-size="14">A · старт и финиш</text>
+<line x1="288" y1="59" x2="314" y2="59" stroke="#12734d" stroke-width="2.4" />
+<rect x="297.7" y="55.7" width="6.6" height="6.6" fill="#12734d" />
+<text x="321" y="64" text-anchor="start" font-size="14">B · пошаговый xAPI</text>
+<text x="511" y="64" text-anchor="start" font-size="14">Метка = один блок</text>
+<line x1="77" y1="332" x2="705" y2="332" stroke="#dae4ed" stroke-width="1" />
+<text x="67" y="336" text-anchor="end" font-size="14">0</text>
+<line x1="77" y1="287.55555555555554" x2="705" y2="287.55555555555554" stroke="#dae4ed" stroke-width="1" />
+<text x="67" y="291.55555555555554" text-anchor="end" font-size="14">20</text>
+<line x1="77" y1="243.11111111111111" x2="705" y2="243.11111111111111" stroke="#dae4ed" stroke-width="1" />
+<text x="67" y="247.11111111111111" text-anchor="end" font-size="14">40</text>
+<line x1="77" y1="198.66666666666666" x2="705" y2="198.66666666666666" stroke="#dae4ed" stroke-width="1" />
+<text x="67" y="202.66666666666666" text-anchor="end" font-size="14">60</text>
+<line x1="77" y1="154.22222222222223" x2="705" y2="154.22222222222223" stroke="#dae4ed" stroke-width="1" />
+<text x="67" y="158.22222222222223" text-anchor="end" font-size="14">80</text>
+<line x1="77" y1="109.77777777777777" x2="705" y2="109.77777777777777" stroke="#dae4ed" stroke-width="1" />
+<text x="67" y="113.77777777777777" text-anchor="end" font-size="14">100</text>
+<line x1="265" y1="248.66666666666669" x2="265" y2="193.11111111111111" stroke="#20529b" stroke-width="1" />
+<line x1="253" y1="248.66666666666669" x2="277" y2="248.66666666666669" stroke="#20529b" stroke-width="1" />
+<line x1="253" y1="193.11111111111111" x2="277" y2="193.11111111111111" stroke="#20529b" stroke-width="1" />
+<rect x="239" y="208.38888888888889" width="52" height="27.083333333333343" fill="#edf4fa" stroke="#20529b" />
+<line x1="239" y1="216.72222222222223" x2="291" y2="216.72222222222223" stroke="#20529b" stroke-width="2" />
+<circle cx="229" cy="212.55555555555554" r="3.5" fill="#20529b" />
+<circle cx="237" cy="218.11111111111111" r="3.5" fill="#20529b" />
+<circle cx="245" cy="243.11111111111111" r="3.5" fill="#20529b" />
+<circle cx="253" cy="218.11111111111111" r="3.5" fill="#20529b" />
+<circle cx="261" cy="204.22222222222223" r="3.5" fill="#20529b" />
+<circle cx="269" cy="212.55555555555554" r="3.5" fill="#20529b" />
+<circle cx="277" cy="215.33333333333331" r="3.5" fill="#20529b" />
+<circle cx="285" cy="243.11111111111111" r="3.5" fill="#20529b" />
+<circle cx="293" cy="232" r="3.5" fill="#20529b" />
+<circle cx="301" cy="215.33333333333331" r="3.5" fill="#20529b" />
+<circle cx="229" cy="191.66666666666666" r="3.5" fill="#20529b" />
+<circle cx="237" cy="236.11111111111111" r="3.5" fill="#20529b" />
+<circle cx="245" cy="241.66666666666669" r="3.5" fill="#20529b" />
+<circle cx="253" cy="191.66666666666666" r="3.5" fill="#20529b" />
+<circle cx="261" cy="186.11111111111111" r="3.5" fill="#20529b" />
+<circle cx="269" cy="225" r="3.5" fill="#20529b" />
+<circle cx="277" cy="202.77777777777777" r="3.5" fill="#20529b" />
+<circle cx="285" cy="197.22222222222223" r="3.5" fill="#20529b" />
+<circle cx="293" cy="230.55555555555554" r="3.5" fill="#20529b" />
+<circle cx="301" cy="227.77777777777777" r="3.5" fill="#20529b" />
+<text x="265" y="355" text-anchor="middle" font-size="14">A</text>
+<line x1="515" y1="109.77777777777777" x2="515" y2="109.77777777777777" stroke="#12734d" stroke-width="1" />
+<line x1="503" y1="109.77777777777777" x2="527" y2="109.77777777777777" stroke="#12734d" stroke-width="1" />
+<line x1="503" y1="109.77777777777777" x2="527" y2="109.77777777777777" stroke="#12734d" stroke-width="1" />
+<rect x="489" y="109.77777777777777" width="52" height="1" fill="#edf4fa" stroke="#12734d" />
+<line x1="489" y1="109.77777777777777" x2="541" y2="109.77777777777777" stroke="#12734d" stroke-width="2" />
+<rect x="475.7" y="106.47777777777777" width="6.6" height="6.6" fill="#12734d" />
+<rect x="483.7" y="106.47777777777777" width="6.6" height="6.6" fill="#12734d" />
+<rect x="491.7" y="106.47777777777777" width="6.6" height="6.6" fill="#12734d" />
+<rect x="499.7" y="106.47777777777777" width="6.6" height="6.6" fill="#12734d" />
+<rect x="507.7" y="106.47777777777777" width="6.6" height="6.6" fill="#12734d" />
+<rect x="515.7" y="106.47777777777777" width="6.6" height="6.6" fill="#12734d" />
+<rect x="523.7" y="106.47777777777777" width="6.6" height="6.6" fill="#12734d" />
+<rect x="531.7" y="106.47777777777777" width="6.6" height="6.6" fill="#12734d" />
+<rect x="539.7" y="106.47777777777777" width="6.6" height="6.6" fill="#12734d" />
+<rect x="547.7" y="106.47777777777777" width="6.6" height="6.6" fill="#12734d" />
+<rect x="475.7" y="99.47777777777777" width="6.6" height="6.6" fill="#12734d" />
+<rect x="483.7" y="99.47777777777777" width="6.6" height="6.6" fill="#12734d" />
+<rect x="491.7" y="99.47777777777777" width="6.6" height="6.6" fill="#12734d" />
+<rect x="499.7" y="99.47777777777777" width="6.6" height="6.6" fill="#12734d" />
+<rect x="507.7" y="99.47777777777777" width="6.6" height="6.6" fill="#12734d" />
+<rect x="515.7" y="99.47777777777777" width="6.6" height="6.6" fill="#12734d" />
+<rect x="523.7" y="99.47777777777777" width="6.6" height="6.6" fill="#12734d" />
+<rect x="531.7" y="99.47777777777777" width="6.6" height="6.6" fill="#12734d" />
+<rect x="539.7" y="99.47777777777777" width="6.6" height="6.6" fill="#12734d" />
+<rect x="547.7" y="99.47777777777777" width="6.6" height="6.6" fill="#12734d" />
+<text x="515" y="355" text-anchor="middle" font-size="14">B</text><line x1="77" y1="332" x2="705" y2="332" stroke="#63758a" stroke-width="1" /><line x1="77" y1="92" x2="77" y2="332" stroke="#63758a" stroke-width="1" />
+  </g></svg>

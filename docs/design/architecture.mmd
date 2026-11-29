@@ -1,13 +1,13 @@
-%%{init: {"theme": "neutral", "flowchart": {"htmlLabels": false, "curve": "linear", "rankSpacing": 33, "nodeSpacing": 32}, "themeVariables": {"fontFamily": "Arial", "fontSize": "17px"}}}%%
-flowchart TB
-    WEB["Next.js<br/>Квиз и бейдж"]
-    DRIVER["Node.js<br/>Сценарии по сиду"]
-    API["NestJS<br/>Приём действий и кодирование xAPI"]
-    DB[("PostgreSQL<br/>Утверждения xAPI")]
-    PRED["Классификаторы<br/>A: старт / финиш<br/>B: ответы в трассе xAPI"]
-    TRUTH["Эталон из сценариев<br/>gold.jsonl"]
-    SCORE["Оценщик<br/>Сравнение прогнозов с эталоном"]
-    OUT["Артефакты прогона<br/>Сырые записи, метрики и манифест"]
+%%{init: {"theme": "neutral", "htmlLabels": false, "flowchart": {"curve": "linear"}}}%%
+flowchart LR
+    WEB["Next.js · квиз и бейдж"]
+    DRIVER["Node.js · сценарии по сиду"]
+    API["NestJS · приём действий и кодирование xAPI"]
+    DB[("PostgreSQL · утверждения xAPI")]
+    PRED["Классификаторы · A: старт и финиш · B: ответы в трассе"]
+    TRUTH["Эталон из сценариев · gold.jsonl"]
+    SCORE["Оценщик · прогнозы и эталон"]
+    OUT["Артефакты · сырые данные, метрики, манифест"]
 
     WEB --> API
     DRIVER --> API
@@ -19,7 +19,14 @@ flowchart TB
     SCORE --> OUT
     DB --> OUT
 
-    classDef source fill:#edf5fc,stroke:#4c7193,color:#17334b
-    classDef store fill:#edf5f2,stroke:#537970,color:#173b34
-    class WEB,DRIVER,API source
-    class DB,TRUTH,OUT store
+    subgraph LEGEND["Цвета компонентов"]
+      C["Сбор действий"]
+      D["Данные и артефакты"]
+      P["Анализ"]
+    end
+    classDef collect fill:#e9f3ff,stroke:#365e93,color:#142b41
+    classDef data fill:#e8f5ed,stroke:#386e52,color:#142b41
+    classDef compute fill:#f3edfb,stroke:#6b568c,color:#142b41
+    class WEB,DRIVER,API,C collect
+    class DB,TRUTH,OUT,D data
+    class PRED,SCORE,P compute

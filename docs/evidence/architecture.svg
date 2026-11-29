@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="500" viewBox="0 0 940 500" role="img" aria-labelledby="title description">
+  <title id="title">Архитектура экспериментального стенда</title>
+  <desc id="description">Веб и драйвер передают действия в NestJS. PostgreSQL хранит утверждения для двух проекций. Эталон идёт из драйвера в оценщик отдельным путём.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#536779"/>
+    </marker>
+    <style>
+      text { font-family: Arial, sans-serif; fill: #142b41; font-size: 15px; }
+      .title { font-size: 22px; font-weight: 700; }
+      .name { font-size: 17px; font-weight: 700; }
+      .sub { font-size: 13px; }
+      .collect { fill: #e9f3ff; stroke: #365e93; }
+      .data { fill: #e8f5ed; stroke: #386e52; }
+      .compute { fill: #f3edfb; stroke: #6b568c; }
+      rect { stroke-width: 1.5; }
+      .edge { fill: none; stroke: #536779; stroke-width: 2; stroke-linejoin: round; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="940" height="500" fill="#fff"/>
+  <text x="28" y="34" class="title">Путь действий, журнала и независимого эталона</text>
+  <g transform="translate(28 56)">
+    <rect class="collect" x="0" y="0" width="19" height="14" rx="3"/><text x="26" y="12" class="sub">Сбор действий</text>
+    <rect class="data" x="162" y="0" width="19" height="14" rx="3"/><text x="188" y="12" class="sub">Данные и артефакты</text>
+    <rect class="compute" x="349" y="0" width="19" height="14" rx="3"/><text x="375" y="12" class="sub">Анализ</text>
+  </g>
+  <path class="edge" d="M180 136 H204 V161 H229"/>
+  <path class="edge" d="M180 242 H204 V185 H229"/>
+  <path class="edge" d="M413 173 H467"/>
+  <path class="edge" d="M637 173 H691"/>
+  <path class="edge" d="M104 278 V337 H261"/>
+  <path class="edge" d="M460 337 H691"/>
+  <path class="edge" d="M789 223 V298"/>
+  <path class="edge" d="M789 374 V411"/>
+  <path class="edge" d="M552 131 V105 H912 V445 H883"/>
+  <text class="sub" x="665" y="98">выгрузка сырых утверждений</text>
+  <text class="sub" x="501" y="329">эталон для оценки</text>
+  <g transform="translate(28 101)">
+    <rect class="collect" width="152" height="70" rx="9"/>
+    <text class="name" x="14" y="29">Next.js</text><text class="sub" x="14" y="51">Квиз и бейдж</text>
+  </g>
+  <g transform="translate(28 207)">
+    <rect class="collect" width="152" height="71" rx="9"/>
+    <text class="name" x="14" y="29">Node.js</text><text class="sub" x="14" y="51">Сценарии по сиду</text>
+  </g>
+  <g transform="translate(229 131)">
+    <rect class="collect" width="184" height="84" rx="9"/>
+    <text class="name" x="14" y="29">NestJS</text><text class="sub" x="14" y="51">Приём действий</text><text class="sub" x="14" y="68">и кодирование xAPI</text>
+  </g>
+  <g transform="translate(467 131)">
+    <rect class="data" width="170" height="84" rx="9"/>
+    <text class="name" x="14" y="32">PostgreSQL</text><text class="sub" x="14" y="56">Утверждения xAPI</text>
+  </g>
+  <g transform="translate(691 131)">
+    <rect class="compute" width="192" height="92" rx="9"/>
+    <text class="name" x="14" y="28">Классификаторы</text><text class="sub" x="14" y="52">A · Старт и финиш</text><text class="sub" x="14" y="71">B · Ответы в трассе xAPI</text>
+  </g>
+  <g transform="translate(261 301)">
+    <rect class="data" width="199" height="73" rx="9"/>
+    <text class="name" x="14" y="29">Эталон из сценариев</text><text class="sub" x="14" y="52">gold.jsonl</text>
+  </g>
+  <g transform="translate(691 298)">
+    <rect class="compute" width="192" height="76" rx="9"/>
+    <text class="name" x="14" y="28">Оценщик</text><text class="sub" x="14" y="51">Прогнозы и эталон</text>
+  </g>
+  <g transform="translate(691 411)">
+    <rect class="data" width="192" height="70" rx="9"/>
+    <text class="name" x="14" y="28">Артефакты прогона</text><text class="sub" x="14" y="51">Сырые данные и метрики</text>
+  </g>
+</svg>

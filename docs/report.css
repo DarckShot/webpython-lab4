@@ -1,0 +1,47 @@
+@page {
+  size: A4;
+  margin: 17mm 17mm 17mm;
+  @bottom-left { content: 'Практическая работа № 4 · Экспериментальный стенд xAPI'; font: 8pt Arial, sans-serif; color: #4c5e70; }
+  @bottom-right { content: counter(page) ' / ' counter(pages); font: 8pt Arial, sans-serif; color: #4c5e70; }
+}
+:root {
+  --text: #14202c;
+  --heading: #173953;
+  --blue: #22617f;
+  --line: #9fb6c8;
+  color: var(--text);
+  background: #fff;
+  font: 11.4pt/1.24 "Times New Roman", Times, serif;
+}
+body { margin: 0; }
+#title-block-header { display: none; }
+h1, h2, h3, .series, .subtitle { font-family: Arial, sans-serif; color: var(--heading); }
+h1 { font-size: 27pt; line-height: 1.1; margin: 3.5mm 0 5mm; }
+h2 { font-size: 17.4pt; line-height: 1.13; margin: 0 0 3mm; }
+h3 { font-size: 13pt; line-height: 1.17; margin: 0 0 2.6mm; }
+h1, h2, h3 { break-after: avoid; }
+p { margin: 0 0 2.55mm; orphans: 2; widows: 2; }
+a { color: #205f7e; text-decoration: underline; }
+.frontmatter { border-top: 1.4pt solid #244e6b; margin: 0 0 5.5mm; }
+.frontmatter .series { font-size: 10pt; font-weight: 700; color: var(--text); border-bottom: .6pt solid var(--line); padding: 2.1mm 0 2.8mm; margin: 0; }
+.frontmatter .subtitle { margin: 0 0 5mm; color: var(--blue); font-size: 14.5pt; line-height: 1.2; font-weight: 700; }
+.frontmatter .authorline { color: #4c5e70; font-size: 11.4pt; }
+.page-break { break-before: page; }
+table { width: 100%; border-collapse: collapse; margin: 3mm 0 4mm; font: 9.5pt/1.22 Arial, sans-serif; }
+th, td { border-bottom: .55pt solid var(--line); padding: 1.42mm 2mm; vertical-align: top; }
+th { background: #e7eff5; border-top: .7pt solid #6f92ad; border-bottom-color: #6f92ad; color: var(--heading); font-weight: 700; }
+tbody tr:nth-child(even) { background: #f2f6f8; }
+thead { display: table-header-group; }
+tr, figure { break-inside: avoid; }
+figure { margin: 3mm 0; text-align: center; }
+figure img { max-height: 84mm; max-width: 100%; object-fit: contain; }
+figure img.diagram { max-height: 70mm; }
+figure img.quiz-screenshot { max-height: 65mm; }
+figure img.paired-figure { max-height: 68mm; }
+figcaption { font: 8.7pt/1.22 Arial, sans-serif; color: #4c5e70; margin-top: 1mm; }
+pre { border-left: 1.5pt solid #7394ad; background: #f2f6f8; padding: 2mm 3mm; margin: 2mm 0 3mm; }
+code { font: .86em Menlo, monospace; overflow-wrap: anywhere; }
+ol { padding-left: 6mm; margin: 1mm 0 3mm; }
+li { margin-bottom: 1mm; }
+li p { margin-bottom: 1mm; }
+@media screen { body { max-width: 176mm; margin: 15mm auto; } }
