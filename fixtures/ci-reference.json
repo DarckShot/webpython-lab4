@@ -1,0 +1,14 @@
+{
+  "referenceCampaign": "campaign-84824a58-975e-4fd7-afda-474c49f530d1",
+  "commit": "a62eac890c620c516dafc1a548d5691afc1b10c7",
+  "configHash": "0b2f1c28e4df8b7aac7ed05c55bc7fda1c4a0c81de0eeccb8131286dc800cb1c",
+  "canonicalHashes": {
+    "schedule.json": "81a7367b87c9eb14bf2c43733c3fb68d651d52f52a397eac00d8bd1086c05478",
+    "input.jsonl": "7d9d0f33efecbfb456efd8850cc2ebe40d8cf0201ff637b8551adcb69bdeae80",
+    "gold.jsonl": "dfc2c8ef999b947cbf930aab1148ae0e8df768a96dbca8bc392e2892cedb004f",
+    "statements.jsonl": "688506ffe67ab46663e79d1130b6d4dd69e70e790bb21eeff337d0ebd8b81685",
+    "predictions.csv": "ee812933fa93e330d23fca96fcd8f6a593f7b6cddec75892595b52d6a170ebff",
+    "block_metrics.csv": "113ce9e8bb32b5fbed129a43e354b51eaf2f928e4ef1feabc400aefb0dea170a",
+    "summary.json": "ad8a3a01f57bdab129e39f03f73ebdc32d35033d559ebce48013809c3ad53793"
+  }
+}
