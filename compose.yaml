@@ -1,0 +1,78 @@
+name: xapi-lab4
+services:
+  db:
+    image: postgres:16.12-bookworm
+    environment:
+      POSTGRES_DB: quiz
+      POSTGRES_USER: quiz
+      POSTGRES_PASSWORD: local-quiz
+      TZ: UTC
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db/001-statements.sql:/docker-entrypoint-initdb.d/001-statements.sql:ro
+    cpus: 1.0
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "quiz", "-d", "quiz"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+  api:
+    image: xapi-lab4-api:1.0.0
+    build:
+      context: .
+      target: api
+    environment:
+      DATABASE_URL: postgresql://quiz:local-quiz@db:5432/quiz
+    depends_on:
+      db:
+        condition: service_healthy
+    cpus: 1.0
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+  web:
+    image: xapi-lab4-web:1.0.0
+    build:
+      context: .
+      target: web
+    environment:
+      API_URL: http://api:3001
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    cpus: 1.0
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    cpus: 0.5
+    mem_limit: 256m
+  runner:
+    image: xapi-lab4-runner:1.0.0
+    build:
+      context: .
+      target: runner
+    profiles: [run]
+    user: "${RUN_UID:-1000}:${RUN_GID:-1000}"
+    cpus: 1.0
+    mem_limit: 256m
+    environment:
+      DATABASE_URL: postgresql://reader:local-reader@db:5432/quiz
+      API_URL: http://api:3001
+    volumes:
+      - ./runs:/stand/runs
+      - ./fixtures:/stand/fixtures:ro
+volumes:
+  db-data:

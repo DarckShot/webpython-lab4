@@ -1,0 +1,25 @@
+%%{init: {"theme": "neutral", "flowchart": {"htmlLabels": false, "curve": "linear", "rankSpacing": 33, "nodeSpacing": 32}, "themeVariables": {"fontFamily": "Arial", "fontSize": "17px"}}}%%
+flowchart TB
+    WEB["Next.js<br/>Квиз и бейдж"]
+    DRIVER["Node.js<br/>Сценарии по сиду"]
+    API["NestJS<br/>Приём действий и кодирование xAPI"]
+    DB[("PostgreSQL<br/>Утверждения xAPI")]
+    PRED["Классификаторы<br/>A: старт / финиш<br/>B: ответы в трассе xAPI"]
+    TRUTH["Эталон из сценариев<br/>gold.jsonl"]
+    SCORE["Оценщик<br/>Сравнение прогнозов с эталоном"]
+    OUT["Артефакты прогона<br/>Сырые записи, метрики и манифест"]
+
+    WEB --> API
+    DRIVER --> API
+    DRIVER --> TRUTH
+    API --> DB
+    DB --> PRED
+    PRED --> SCORE
+    TRUTH --> SCORE
+    SCORE --> OUT
+    DB --> OUT
+
+    classDef source fill:#edf5fc,stroke:#4c7193,color:#17334b
+    classDef store fill:#edf5f2,stroke:#537970,color:#173b34
+    class WEB,DRIVER,API source
+    class DB,TRUTH,OUT store

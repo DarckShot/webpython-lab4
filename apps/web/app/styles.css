@@ -1,0 +1,28 @@
+:root { color-scheme: light; --ink: #132131; --muted: #475b6c; --accent: #1849b0; --line: #c9d6e2; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #edf3f9; color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
+.shell { max-width: 760px; margin-inline: auto; padding: 34px 20px 70px; }
+.masthead { display: flex; align-items: center; gap: 12px; font-weight: 700; margin-bottom: clamp(32px, 9vw, 88px); }
+.mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; background: #132131; color: white; }
+.card { padding: clamp(24px, 7vw, 58px); background: white; border: 1px solid #d4e0eb; border-radius: 20px; box-shadow: 0 14px 44px #173a6410; }
+.progress { display: flex; gap: 8px; margin-bottom: 30px; }
+.progress span { height: 5px; flex: 1; border-radius: 10px; background: #dbe5ef; }
+.progress .filled { background: var(--accent); }
+h1 { margin: 0 0 15px; font-size: clamp(28px, 5.5vw, 48px); line-height: 1.1; letter-spacing: -.035em; }
+.intro { max-width: 43ch; color: var(--muted); margin: 0 0 28px; }
+.caption { margin: 0 0 8px; color: var(--muted); font-weight: 650; }
+button { border: 0; font: inherit; cursor: pointer; font-weight: 700; min-height: 44px; }
+button:focus-visible, input:focus-visible { outline: 3px solid #936000; outline-offset: 3px; }
+h1:focus { outline: none; }
+.primary { display: inline-flex; align-items: center; gap: 20px; padding: 12px 20px; border-radius: 9px; background: var(--accent); color: white; }
+.primary:disabled { background: #dbe2eb; color: #4b5b6c; cursor: default; }
+.secondary { padding: 10px 16px; border-radius: 9px; background: #e9f0fd; color: #163d90; }
+fieldset { display: grid; gap: 10px; border: 0; padding: 0; margin: 20px 0; }
+.option { display: flex; align-items: center; min-height: 50px; gap: 12px; padding: 8px 15px; border: 1px solid var(--line); border-radius: 9px; cursor: pointer; }
+.option:has(:checked) { border-color: var(--accent); background: #edf3ff; }
+.option input { accent-color: var(--accent); margin: 0; }
+.badge { display: grid; width: 58px; height: 58px; place-items: center; background: #d9f2e5; color: #12573b; border-radius: 50%; font-size: 28px; margin-bottom: 20px; }
+.status { font-size: 14px; color: var(--muted); }
+.status:not(:empty) { margin-top: 12px; }
+.retry { padding: 0 5px; color: var(--accent); background: transparent; text-decoration: underline; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -1,0 +1,9 @@
+{
+  "extends": "campaign.json",
+  "name": "diagnosis-xapi-ci",
+  "blockSeeds": [31001, 31002, 31003, 31004, 31005, 31006],
+  "completedPerBlock": 4,
+  "interruptedPerBlock": 16,
+  "bootstrapResamples": 2000,
+  "trendPermutations": 999
+}

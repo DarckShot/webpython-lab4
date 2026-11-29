@@ -1,0 +1,12 @@
+.git
+.agents
+.github
+**/node_modules
+**/.next
+**/dist
+**/*.tsbuildinfo
+docs
+runs
+*.pdf
+*.md
+.DS_Store

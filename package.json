@@ -1,0 +1,5 @@
+{
+  "name": "lab4-xapi", "version": "1.0.0", "private": true,
+  "workspaces": ["apps/api", "apps/web", "packages/protocol", "experiment"],
+  "engines": {"node": "22.x"}
+}
