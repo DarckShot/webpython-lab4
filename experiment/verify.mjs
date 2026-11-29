@@ -23,7 +23,10 @@ function verified(id) {
     const computed = analyze(root, output);
     sameHashes(manifest.canonicalHashes, semanticHashes(output));
     assert.deepEqual(computed.checks, readJson(join(root, 'checks.json')));
-    assert.equal(manifest.decision, computed.checks.canInterpret ? computed.summary.inference : 'instrument_checks_failed');
+    assert.equal(
+      manifest.decision,
+      computed.checks.canInterpret ? computed.summary.inference : 'instrument_checks_failed',
+    );
     assert.ok(computed.checks.canInterpret, 'Instrument checks failed');
     return { manifest, ...computed };
   } finally {
@@ -57,8 +60,11 @@ switch (command) {
     assert.equal(a.manifest.configHash, b.manifest.configHash);
     assert.equal(a.manifest.decision, b.manifest.decision);
     sameHashes(a.manifest.canonicalHashes, b.manifest.canonicalHashes);
-    console.log(a.manifest.id + ' == ' + b.manifest.id + ': seven canonical files and hypothesis decision agree');
+    console.log(
+      a.manifest.id + ' == ' + b.manifest.id + ': seven canonical files and hypothesis decision agree',
+    );
     break;
   }
-  default: throw new Error('Unknown command ' + command);
+  default:
+    throw new Error('Unknown command ' + command);
 }

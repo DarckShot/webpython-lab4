@@ -20,16 +20,18 @@ const id = 'campaign-' + randomUUID();
 const root = join('runs', id);
 const logPath = join(root, 'driver.log');
 const eventDate = () => new Date().toISOString();
-const log = message => {
+const log = (message) => {
   const line = eventDate() + ' ' + message;
   appendFileSync(logPath, line + '\n');
   console.log(line);
 };
 
 async function smoke() {
-  const get = url => fetch(url, { signal: AbortSignal.timeout(cfg.httpTimeoutMs) });
+  const get = (url) => fetch(url, { signal: AbortSignal.timeout(cfg.httpTimeoutMs) });
   const [health, page, direct] = await Promise.all([
-    get(api + '/health'), get(web + '/'), get(api + '/metrics'),
+    get(api + '/health'),
+    get(web + '/'),
+    get(api + '/metrics'),
   ]);
   assert.ok(health.ok && (await health.json()).status === 'ok');
   assert.ok(page.ok && (await page.text()).includes('Основы веба'));
@@ -37,10 +39,10 @@ async function smoke() {
   for (let attempt = 0; attempt < 10; attempt++) {
     const response = await get(metricsUrl + '/api/v1/query?query=up%7Bjob%3D%22nest%22%7D');
     const series = (await response.json()).data?.result ?? [];
-    if (response.ok && series.some(row => row.value[1] === '1')) {
+    if (response.ok && series.some((row) => row.value[1] === '1')) {
       return { api: true, web: true, prometheus: true };
     }
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 500));
   }
   throw new Error('Prometheus did not collect the Nest target');
 }
@@ -53,22 +55,36 @@ if (process.env.SMOKE_ONLY === '1') {
 
 async function campaign() {
   const readOnly = new Client({
-    connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: cfg.httpTimeoutMs,
-    statement_timeout: cfg.httpTimeoutMs, query_timeout: cfg.httpTimeoutMs,
+    connectionString: process.env.DATABASE_URL,
+    connectionTimeoutMillis: cfg.httpTimeoutMs,
+    statement_timeout: cfg.httpTimeoutMs,
+    query_timeout: cfg.httpTimeoutMs,
   });
   const metadata = {
-    gitCommit: process.env.GIT_COMMIT, sourceTree: process.env.SOURCE_TREE, gitDirty: process.env.GIT_DIRTY === 'true',
+    gitCommit: process.env.GIT_COMMIT,
+    sourceTree: process.env.SOURCE_TREE,
+    gitDirty: process.env.GIT_DIRTY === 'true',
     docker: JSON.parse(process.env.DOCKER_VERSION_JSON ?? '{}'),
     dockerInfo: JSON.parse(process.env.DOCKER_INFO_JSON ?? '{}'),
     compose: process.env.COMPOSE_VERSION,
     images: JSON.parse(process.env.IMAGES_JSON ?? '[]'),
     host: {
-      os: process.env.HOST_OS, arch: process.env.HOST_ARCH, cpu: process.env.HOST_CPU,
-      logicalCpus: Number(process.env.HOST_CPUS), memoryBytes: Number(process.env.HOST_MEMORY),
+      os: process.env.HOST_OS,
+      arch: process.env.HOST_ARCH,
+      cpu: process.env.HOST_CPU,
+      logicalCpus: Number(process.env.HOST_CPUS),
+      memoryBytes: Number(process.env.HOST_MEMORY),
     },
     runner: {
-      node: process.version, hostname: hostname(), os: platform(), kernel: release(),
-      arch: process.arch, cpu: cpus()[0]?.model, logicalCpus: cpus().length, totalMemoryBytes: totalmem(), freeMemoryBytes: freemem(),
+      node: process.version,
+      hostname: hostname(),
+      os: platform(),
+      kernel: release(),
+      arch: process.arch,
+      cpu: cpus()[0]?.model,
+      logicalCpus: cpus().length,
+      totalMemoryBytes: totalmem(),
+      freeMemoryBytes: freemem(),
       limits: { cpu: 1, memoryMiB: 256 },
     },
   };
@@ -77,8 +93,14 @@ async function campaign() {
   assert.equal(metadata.images.length, 6);
   mkdirSync(join(root, 'blocks'), { recursive: true });
   const manifest = {
-    id, startedAt: eventDate(), status: 'running', ...metadata, configFile: fixture,
-    config: cfg, configHash: hash(canonical(cfg)), calibrationFixtureHash: hash(canonical(fixtures)),
+    id,
+    startedAt: eventDate(),
+    status: 'running',
+    ...metadata,
+    configFile: fixture,
+    config: cfg,
+    configHash: hash(canonical(cfg)),
+    calibrationFixtureHash: hash(canonical(fixtures)),
   };
   const plan = schedule(cfg);
   writeJson(join(root, 'schedule.json'), plan);
@@ -89,19 +111,54 @@ async function campaign() {
     await readOnly.connect();
     manifest.postgres = (await readOnly.query('SHOW server_version')).rows[0].server_version;
     stopCpu = await monitorCpu(cfg.cpuWindowMs);
-    const warmup = makeSessions(Array.from({ length: cfg.warmupSessions }, (_, index) => ({
-      name: 'warmup-' + index, depth: 3, completed: true,
-    })), 'warmup', cfg);
-    await capture(readOnly, 'warmup', warmup, { sessions: cfg.warmupSessions }, metadata, cfg.warmupTimeoutMs);
+    const warmup = makeSessions(
+      Array.from({ length: cfg.warmupSessions }, (_, index) => ({
+        name: 'warmup-' + index,
+        depth: 3,
+        completed: true,
+      })),
+      'warmup',
+      cfg,
+    );
+    await capture(
+      readOnly,
+      'warmup',
+      warmup,
+      { sessions: cfg.warmupSessions },
+      metadata,
+      cfg.warmupTimeoutMs,
+    );
     const calibration = makeSessions(fixtures, 'calibration', cfg);
-    await capture(readOnly, 'calibration', calibration, { cases: fixtures.length }, metadata, cfg.blockTimeoutMs, true);
+    await capture(
+      readOnly,
+      'calibration',
+      calibration,
+      { cases: fixtures.length },
+      metadata,
+      cfg.blockTimeoutMs,
+      true,
+    );
     for (const repetition of plan.aa) {
-      await capture(readOnly, 'aa-' + repetition.index, calibration, repetition, metadata, cfg.blockTimeoutMs);
+      await capture(
+        readOnly,
+        'aa-' + repetition.index,
+        calibration,
+        repetition,
+        metadata,
+        cfg.blockTimeoutMs,
+      );
     }
     for (const block of plan.main) {
-      await capture(readOnly, 'main-' + block.index, generateBlock(block.seed, cfg), block, metadata, cfg.blockTimeoutMs);
+      await capture(
+        readOnly,
+        'main-' + block.index,
+        generateBlock(block.seed, cfg),
+        block,
+        metadata,
+        cfg.blockTimeoutMs,
+      );
     }
-    const operational = { smoke: smokeResult, ...await stopCpu() };
+    const operational = { smoke: smokeResult, ...(await stopCpu()) };
     stopCpu = undefined;
     writeJson(join(root, 'operational.json'), operational);
     const { summary, checks } = analyze(root);
@@ -118,7 +175,11 @@ async function campaign() {
     if (!checks.canInterpret) process.exitCode = 1;
   } catch (error) {
     if (stopCpu) {
-      try { writeJson(join(root, 'cpu-partial.json'), await stopCpu()); } catch (cpuError) { log(String(cpuError)); }
+      try {
+        writeJson(join(root, 'cpu-partial.json'), await stopCpu());
+      } catch (cpuError) {
+        log(String(cpuError));
+      }
     }
     manifest.status = 'incomplete';
     manifest.endedAt = eventDate();
@@ -144,16 +205,29 @@ async function capture(db, name, sessions, parameters, metadata, timeoutMs, diag
   const started = performance.now();
   const deadline = AbortSignal.timeout(timeoutMs);
   const run = {
-    name, runId, status: 'running', startedAt: eventDate(), parameters, seed: parameters.seed ?? cfg.seed,
-    campaignSeed: cfg.seed, configHash: hash(canonical(cfg)), ...metadata,
-    timeoutMs, registrations: gold.length, httpAttempts: 0, unexpectedHttpErrors: 0, retries: 0,
+    name,
+    runId,
+    status: 'running',
+    startedAt: eventDate(),
+    parameters,
+    seed: parameters.seed ?? cfg.seed,
+    campaignSeed: cfg.seed,
+    configHash: hash(canonical(cfg)),
+    ...metadata,
+    timeoutMs,
+    registrations: gold.length,
+    httpAttempts: 0,
+    unexpectedHttpErrors: 0,
+    retries: 0,
   };
   writeJson(join(dir, 'manifest.json'), run);
 
   async function request(event, expectedStatus = 200, reason = 'event') {
     deadline.throwIfAborted();
     const start = performance.now();
-    let status = 0, outcome = null, error = null;
+    let status = 0,
+      outcome = null,
+      error = null;
     try {
       const response = await fetch(api + '/api/events', {
         method: 'POST',
@@ -166,26 +240,44 @@ async function capture(db, name, sessions, parameters, metadata, timeoutMs, diag
     } catch (failure) {
       error = String(failure);
     }
-    const expected = status === expectedStatus && !error &&
+    const expected =
+      status === expectedStatus &&
+      !error &&
       (expectedStatus !== 200 || outcome === 'inserted' || outcome === 'duplicate');
     run.httpAttempts++;
     if (!expected) run.unexpectedHttpErrors++;
-    appendFileSync(requestsPath, canonical({
-      id: event.id, registration: event.registration, expectedStatus, status, outcome,
-      reason, expected, error, elapsedMs: performance.now() - start,
-    }) + '\n');
+    appendFileSync(
+      requestsPath,
+      canonical({
+        id: event.id,
+        registration: event.registration,
+        expectedStatus,
+        status,
+        outcome,
+        reason,
+        expected,
+        error,
+        elapsedMs: performance.now() - start,
+      }) + '\n',
+    );
     deadline.throwIfAborted();
     return { status, outcome, expected };
   }
 
   try {
     const cases = [];
-    let duplicate = false, conflict = false, invalid = false;
+    let duplicate = false,
+      conflict = false,
+      invalid = false;
     for (const session of sessions) {
       for (const event of session.events) {
         if (event.sequence === session.omitSequence) continue;
         let result = await request(event);
-        for (let retry = 0; !result.expected && retry < cfg.httpRetries && (result.status === 0 || result.status >= 500); retry++) {
+        for (
+          let retry = 0;
+          !result.expected && retry < cfg.httpRetries && (result.status === 0 || result.status >= 500);
+          retry++
+        ) {
           run.retries++;
           result = await request(event, 200, 'retry-after-error');
         }
@@ -201,9 +293,13 @@ async function capture(db, name, sessions, parameters, metadata, timeoutMs, diag
           }
         }
       }
-      if (diagnostics) cases.push({
-        name: session.name, registration: session.registration, expectedA: session.expectedA, expectedB: session.expectedB,
-      });
+      if (diagnostics)
+        cases.push({
+          name: session.name,
+          registration: session.registration,
+          expectedA: session.expectedA,
+          expectedB: session.expectedB,
+        });
     }
     deadline.throwIfAborted();
     // One SELECT gives both classifiers the same PostgreSQL statement snapshot.
@@ -218,13 +314,26 @@ async function capture(db, name, sessions, parameters, metadata, timeoutMs, diag
       assert.ok(duplicate && conflict && invalid && run.unexpectedHttpErrors === 0);
       writeJson(join(dir, 'checks.json'), { cases, duplicate, conflict, invalid });
     }
-    const modes = parameters.order ? [...parameters.order] : parameters.group ? [parameters.group] : ['A', 'B'];
+    const modes = parameters.order
+      ? [...parameters.order]
+      : parameters.group
+        ? [parameters.group]
+        : ['A', 'B'];
     const { metrics } = scoreSnapshot(dir, modes, cfg);
     writeJson(join(dir, 'metrics.json'), metrics);
     deadline.throwIfAborted();
     assert.ok(performance.now() - started <= timeoutMs, 'Block exceeded its deadline');
     run.status = 'completed';
-    log(name + ': ' + gold.length + ' registrations, ' + rows.length + ' statements, ' + run.unexpectedHttpErrors + ' unexpected HTTP outcomes');
+    log(
+      name +
+        ': ' +
+        gold.length +
+        ' registrations, ' +
+        rows.length +
+        ' statements, ' +
+        run.unexpectedHttpErrors +
+        ' unexpected HTTP outcomes',
+    );
   } catch (error) {
     run.status = 'incomplete';
     run.error = error.message;

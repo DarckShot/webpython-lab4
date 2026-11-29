@@ -1,7 +1,7 @@
 [
-  {"name":"start-only","depth":0,"expectedA":1,"expectedB":0},
-  {"name":"identical-retry","depth":1,"duplicateSequence":2,"expectedA":1,"expectedB":1},
-  {"name":"two-answers","depth":2,"expectedA":1,"expectedB":2},
-  {"name":"completed-with-badge","depth":3,"completed":true,"expectedA":3,"expectedB":3},
-  {"name":"missing-second-answer","depth":2,"omitSequence":3,"expectedA":1,"expectedB":1}
+  { "name": "start-only", "depth": 0, "expectedA": 1, "expectedB": 0 },
+  { "name": "identical-retry", "depth": 1, "duplicateSequence": 2, "expectedA": 1, "expectedB": 1 },
+  { "name": "two-answers", "depth": 2, "expectedA": 1, "expectedB": 2 },
+  { "name": "completed-with-badge", "depth": 3, "completed": true, "expectedA": 3, "expectedB": 3 },
+  { "name": "missing-second-answer", "depth": 2, "omitSequence": 3, "expectedA": 1, "expectedB": 1 }
 ]

@@ -8,8 +8,26 @@ const VERBS = Object.freeze({
   badge: HOME + '/verbs/earned',
 });
 const QUESTIONS = [
-  { title: 'Какой HTTP-метод обычно читает ресурс?', options: [{ id: 'get', label: 'GET' }, { id: 'post', label: 'POST' }] },
-  { title: 'Какой HTTP-статус означает успешный ответ?', options: [{ id: '200', label: '200' }, { id: '404', label: '404' }] },
-  { title: 'В каком формате записывается утверждение xAPI?', options: [{ id: 'json', label: 'JSON' }, { id: 'html', label: 'HTML' }] },
+  {
+    title: 'Какой HTTP-метод обычно читает ресурс?',
+    options: [
+      { id: 'get', label: 'GET' },
+      { id: 'post', label: 'POST' },
+    ],
+  },
+  {
+    title: 'Какой HTTP-статус означает успешный ответ?',
+    options: [
+      { id: '200', label: '200' },
+      { id: '404', label: '404' },
+    ],
+  },
+  {
+    title: 'В каком формате записывается утверждение xAPI?',
+    options: [
+      { id: 'json', label: 'JSON' },
+      { id: 'html', label: 'HTML' },
+    ],
+  },
 ];
 module.exports = { HOME, QUIZ, BADGE, VERBS, QUESTIONS };

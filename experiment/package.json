@@ -1,1 +1,10 @@
-{"name":"@lab4/experiment","version":"1.0.0","private":true,"type":"module","dependencies":{"@lab4/protocol":"1.0.0","pg":"8.16.3"}}
+{
+  "name": "@lab4/experiment",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@lab4/protocol": "1.0.0",
+    "pg": "8.16.3"
+  }
+}

@@ -15,11 +15,14 @@ export async function monitorCpu(windowMs) {
   async function sample() {
     const next = { cpu: await usage(), time: performance.now() };
     const ms = next.time - previous.time;
-    if (ms >= 1) windows.push({ ms, percent: (next.cpu - previous.cpu) / 10 / ms, full: ms >= windowMs * .9 });
+    if (ms >= 1)
+      windows.push({ ms, percent: (next.cpu - previous.cpu) / 10 / ms, full: ms >= windowMs * 0.9 });
     previous = next;
   }
   const timer = setInterval(() => {
-    sampling = sampling.then(sample).catch(reason => { error = reason; });
+    sampling = sampling.then(sample).catch((reason) => {
+      error = reason;
+    });
   }, windowMs);
   return async () => {
     clearInterval(timer);

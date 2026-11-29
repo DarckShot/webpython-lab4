@@ -13,6 +13,14 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+          cache: npm
+      - name: Install locked development dependencies
+        run: npm ci
+      - name: Check ESLint, Prettier and TypeScript
+        run: make check
       - name: Run shortened experiment in Docker Compose
         run: make experiment CONFIG=ci.json
       - name: Verify raw data and released canonical reference

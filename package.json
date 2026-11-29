@@ -1,5 +1,29 @@
 {
-  "name": "lab4-xapi", "version": "1.0.0", "private": true,
-  "workspaces": ["apps/api", "apps/web", "packages/protocol", "experiment"],
-  "engines": {"node": "22.x"}
+  "name": "lab4-xapi",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/api",
+    "apps/web",
+    "packages/protocol",
+    "experiment"
+  ],
+  "engines": {
+    "node": "22.x"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.14.0",
+    "prettier": "3.10.1",
+    "typescript-eslint": "8.74.0"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write --ignore-unknown .",
+    "format:check": "prettier --check --ignore-unknown .",
+    "typecheck": "tsc --noEmit -p apps/api/tsconfig.json && tsc --noEmit -p apps/web/tsconfig.json",
+    "check": "npm run lint && npm run format:check && npm run typecheck"
+  }
 }

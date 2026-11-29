@@ -13,7 +13,7 @@ services:
     cpus: 1.0
     mem_limit: 512m
     healthcheck:
-      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "quiz", "-d", "quiz"]
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'quiz', '-d', 'quiz']
       interval: 2s
       timeout: 2s
       retries: 20
@@ -30,7 +30,13 @@ services:
     cpus: 1.0
     mem_limit: 512m
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3001/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
       interval: 2s
       timeout: 2s
       retries: 20
@@ -42,14 +48,20 @@ services:
     environment:
       API_URL: http://api:3001
     ports:
-      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+      - '127.0.0.1:${WEB_PORT:-3000}:3000'
     depends_on:
       api:
         condition: service_healthy
     cpus: 1.0
     mem_limit: 512m
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
       interval: 2s
       timeout: 2s
       retries: 20
@@ -65,7 +77,7 @@ services:
       context: .
       target: runner
     profiles: [run]
-    user: "${RUN_UID:-1000}:${RUN_GID:-1000}"
+    user: '${RUN_UID:-1000}:${RUN_GID:-1000}'
     cpus: 1.0
     mem_limit: 256m
     environment:

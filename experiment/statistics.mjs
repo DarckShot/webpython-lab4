@@ -1,6 +1,6 @@
 import { mulberry32, shuffle } from './common.mjs';
 
-export const mean = samples => samples.reduce((sum, value) => sum + value, 0) / samples.length;
+export const mean = (samples) => samples.reduce((sum, value) => sum + value, 0) / samples.length;
 export function quantile(samples, p) {
   if (!samples.length) return null;
   const sorted = [...samples].sort((a, b) => a - b);
@@ -10,9 +10,19 @@ export function quantile(samples, p) {
 }
 export function describe(samples) {
   return {
-    n: samples.length, mean: mean(samples), median: quantile(samples, 0.5),
-    sd: samples.length > 1 ? Math.sqrt(samples.reduce((sum, value) => sum + (value - mean(samples)) ** 2, 0) / (samples.length - 1)) : 0,
-    min: Math.min(...samples), q1: quantile(samples, 0.25), q3: quantile(samples, 0.75), max: Math.max(...samples),
+    n: samples.length,
+    mean: mean(samples),
+    median: quantile(samples, 0.5),
+    sd:
+      samples.length > 1
+        ? Math.sqrt(
+            samples.reduce((sum, value) => sum + (value - mean(samples)) ** 2, 0) / (samples.length - 1),
+          )
+        : 0,
+    min: Math.min(...samples),
+    q1: quantile(samples, 0.25),
+    q3: quantile(samples, 0.75),
+    max: Math.max(...samples),
     iqr: quantile(samples, 0.75) - quantile(samples, 0.25),
   };
 }
@@ -20,7 +30,8 @@ export function describe(samples) {
 export function bootstrapMean(values, cfg) {
   const random = mulberry32(cfg.bootstrapSeed);
   const samples = Array.from({ length: cfg.bootstrapResamples }, () =>
-    mean(values.map(() => values[Math.floor(random() * values.length)])));
+    mean(values.map(() => values[Math.floor(random() * values.length)])),
+  );
   return [quantile(samples, 0.025), quantile(samples, 0.975)];
 }
 
@@ -31,7 +42,7 @@ export function binomialUpper(n, positives) {
     if (k >= positives) tail += coefficient;
     coefficient *= (n - k) / (k + 1);
   }
-  return tail / (2 ** n);
+  return tail / 2 ** n;
 }
 
 function rank(samples) {
@@ -49,12 +60,13 @@ function rank(samples) {
 export function trend(samples, cfg) {
   const y = rank(samples);
   const center = (y.length - 1) / 2;
-  const centered = y.map(value => value - center);
+  const centered = y.map((value) => value - center);
   const x = y.map((_, index) => index - center);
-  const denominator = Math.sqrt(x.reduce((sum, value) => sum + value ** 2, 0) *
-    centered.reduce((sum, value) => sum + value ** 2, 0));
+  const denominator = Math.sqrt(
+    x.reduce((sum, value) => sum + value ** 2, 0) * centered.reduce((sum, value) => sum + value ** 2, 0),
+  );
   if (denominator === 0) return { rho: null, pValue: 1, constant: true };
-  const statistic = values => Math.abs(values.reduce((sum, value, index) => sum + value * x[index], 0));
+  const statistic = (values) => Math.abs(values.reduce((sum, value, index) => sum + value * x[index], 0));
   const observed = centered.reduce((sum, value, index) => sum + value * x[index], 0);
   const random = mulberry32(cfg.trendSeed);
   let extreme = 1;

@@ -1,0 +1,6 @@
+/docs/
+/runs/
+/package-lock.json
+**/next-env.d.ts
+**/*.tsbuildinfo
+*.md
